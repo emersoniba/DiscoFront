@@ -114,7 +114,8 @@ export class MaterialFormComponent implements OnInit {
 
     // Al manejar imágenes, usamos FormData en lugar de un JSON normal
     const formData = new FormData();
-    const formValues = this.form.value;
+    const formValues=this.form.getRawValue();
+    //const formValues = this.form.value;
 
     formData.append('nombre', formValues.nombre);
     formData.append('categoria', formValues.categoria);

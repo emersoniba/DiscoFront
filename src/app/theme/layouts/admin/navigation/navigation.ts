@@ -100,9 +100,21 @@ export const NavigationItems: NavigationItem[] = [
 	},
 	{
 		id: 'bandeja',
-		title: 'Bandeja de Solicitudes',
+		title: 'Bandeja de Ventas',
 		type: 'group',
 		icon: 'icon-navigation',
-		children: []
+		children: [
+			{
+				id: 'historial-ventas',
+				title: 'Historial de Ventas',
+				type: 'item',
+				classes: 'nav-item',
+				url: '/historial-ventas',
+				icon: 'ti ti-receipt-2',
+				target: false,
+				breadcrumbs: true,
+				roles: ['SuperAdmin', 'AdminTienda', 'Cajero']
+			}
+		]
 	}
 ];

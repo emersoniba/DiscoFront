@@ -1,0 +1,71 @@
+<div mat-dialog-title class="bg-primary text-white p-3 d-flex justify-content-between align-items-center m-0">
+    <h4 class="m-0 text-white fw-bold"><i class="ti ti-receipt me-2"></i> Ticket de Venta Nro. {{ data.id }}</h4>
+    <button type="button" class="btn-close btn-close-white" mat-dialog-close></button>
+</div>
+
+<div mat-dialog-content class="p-4 bg-light">
+    
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-6 col-md-3 mb-2">
+                    <span class="text-muted d-block small"><i class="ti ti-calendar me-1"></i>Fecha</span>
+                    <strong>{{ data.fecha_creacion | date:'medium' }}</strong>
+                </div>
+                <div class="col-sm-6 col-md-3 mb-2">
+                    <span class="text-muted d-block small"><i class="ti ti-user-circle me-1"></i>Cajero</span>
+                    <strong>{{ data.creado_por_username }}</strong>
+                </div>
+                <div class="col-sm-6 col-md-3 mb-2">
+                    <span class="text-muted d-block small"><i class="ti ti-users me-1"></i>Cliente</span>
+                    <strong>{{ data.cliente_nombre || 'Cliente General' }}</strong>
+                </div>
+                <div class="col-sm-6 col-md-3 mb-2">
+                    <span class="text-muted d-block small"><i class="ti ti-wallet me-1"></i>Método</span>
+                    <span class="badge bg-info">{{ data.metodo_pago_nombre }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="text-primary mb-3"><i class="ti ti-shopping-cart"></i> Productos Vendidos</h5>
+    <div class="table-responsive bg-white rounded shadow-sm">
+        <table class="table table-bordered table-hover text-center align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-start">Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio U.</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngIf="!data.detalles || data.detalles.length === 0">
+                    <td colspan="4" class="text-muted py-3">No hay detalles registrados para esta venta.</td>
+                </tr>
+                
+                <tr *ngFor="let item of data.detalles">
+                    <td class="text-start fw-bold">{{ item.producto_nombre }}</td>
+                    <td>{{ item.cantidad }}</td>
+                    <td>Bs. {{ item.precio_unitario | number:'1.2-2' }}</td>
+                    <td class="fw-bold text-primary">Bs. {{ (item.cantidad * item.precio_unitario) | number:'1.2-2' }}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr class="bg-light">
+                    <th colspan="3" class="text-end fs-5">TOTAL CANCELADO:</th>
+                    <th class="text-success fs-4 fw-bold">Bs. {{ data.total | number:'1.2-2' }}</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<div mat-dialog-actions class="d-flex justify-content-end px-4 pb-3 m-0 border-top pt-3 bg-white">
+    <button mat-button class="btn btn-secondary btn-round" mat-dialog-close>
+        <i class="ti ti-x"></i> Cerrar
+    </button>
+    <button mat-button class="btn btn-primary btn-round ms-2" (click)="imprimirTicket()">
+        <i class="ti ti-printer"></i> Imprimir Ticket
+    </button>
+</div>

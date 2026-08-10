@@ -9,6 +9,8 @@ import { MovimientoFormComponent } from './modules/almacen/parametrizacion/movim
 import { MovimientoComponent } from './modules/almacen/parametrizacion/movimiento/movimiento.component';
 import { VentasComponent } from './modules/almacen/parametrizacion/ventas/ventas.component';
 import { MovimientoDetalleModalComponent } from './modules/almacen/parametrizacion/movimiento/movimiento-detalle-modal/movimiento-detalle-modal.component';
+import { HistorialVentasComponent } from './modules/almacen/historial-ventas/historial-ventas.component';
+import { VentaDetalleModalComponent } from './modules/almacen/historial-ventas/venta-detalle-modal/venta-detalle-modal.component';
 
 export const AppAlmacenConfig = [
     LoginComponent,
@@ -22,4 +24,6 @@ export const AppAlmacenConfig = [
     MovimientoFormComponent,
     VentasComponent,
     MovimientoDetalleModalComponent,
+    HistorialVentasComponent,
+    VentaDetalleModalComponent
 ]

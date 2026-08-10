@@ -8,6 +8,7 @@ import { PersonalComponent } from './modules/almacen/personal/personal.component
 import { MaterialComponent } from './modules/almacen/parametrizacion/material/material.component';
 import { MovimientoComponent } from './modules/almacen/parametrizacion/movimiento/movimiento.component';
 import { VentasComponent } from './modules/almacen/parametrizacion/ventas/ventas.component';
+import { HistorialVentasComponent } from './modules/almacen/historial-ventas/historial-ventas.component';
 
 const routes: Routes = [
 	{
@@ -46,6 +47,12 @@ const routes: Routes = [
 			{
 				path: 'ventas',
 				component: VentasComponent,
+				canActivate: [AuthGuard],
+				data: { roles: ['SuperAdmin', 'AdminTienda', 'Cajero'] }
+			},
+			{
+				path: 'historial-ventas',
+				component: HistorialVentasComponent,
 				canActivate: [AuthGuard],
 				data: { roles: ['SuperAdmin', 'AdminTienda', 'Cajero'] }
 			}

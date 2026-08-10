@@ -29,4 +29,9 @@ export class VentasService {
             map(res => res.data || res)
         );
     }
+    public getVentas(): Observable<any[]> {
+        return this.http.get<any>(`${this.apiUrl}/ventas/`).pipe(
+            map(res => res.data || res)
+        );
+    }
 }
