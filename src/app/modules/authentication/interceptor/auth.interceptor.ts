@@ -79,7 +79,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
                         const newAccess = response.access;
 
-                        localStorage.setItem('tkn-almacen', newAccess);
+                        this.authService.setAccessToken(newAccess);
                         this.refreshTokenSubject.next(newAccess);
 
                         return next.handle(this.addTokenToRequest(request, newAccess));

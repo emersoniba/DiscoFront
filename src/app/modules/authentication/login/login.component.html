@@ -1,18 +1,18 @@
 <!-- Envolvemos todo y le pasamos la clase light-theme si es necesario -->
 <div class="login-layout" [class.light-theme]="!isDarkMode">
-    
+
     <!-- LADO IZQUIERDO: Branding y Logo -->
     <div class="login-brand d-none d-lg-flex">
         <div class="brand-overlay"></div>
         <div class="brand-content text-center">
             <img src="/assets/images/logo_praga.jpeg" alt="Praga Logo" class="brand-logo shadow-lg">
-            <h2 class="mt-4 brand-title fw-light" style="letter-spacing: 2px;">SISTEMA POS & GESTIÓN</h2>
+            <h2 class="mt-4 brand-title fw-light" style="letter-spacing: 2px;">SISTEMA POS & GESTIÓN Discoteca</h2>
         </div>
     </div>
 
     <!-- LADO DERECHO: Formulario -->
     <div class="login-form-container">
-        
+
         <!-- BOTÓN TOGGLE (Píldora Animada) -->
         <div class="custom-theme-switch" (click)="toggleTheme()" title="Cambiar Tema">
             <div class="switch-track">
@@ -26,7 +26,7 @@
         </div>
 
         <div class="login-form-wrapper">
-            
+
             <!-- Título -->
             <div class="mb-4 text-center text-lg-start">
                 <img src="/assets/images/logo_praga.jpeg" alt="Logo" class="logo-mobile d-block d-lg-none mx-auto mb-3">
@@ -35,7 +35,7 @@
             </div>
 
             <form [formGroup]="formAuth" (ngSubmit)="authLogin()">
-                
+
                 <!-- Alertas Globales -->
                 <div *ngIf="errorMessage" class="alert alert-danger custom-alert border-0 p-3 mb-4 d-flex align-items-center">
                     <i class="ti ti-alert-circle fs-4 me-3"></i>
@@ -54,12 +54,7 @@
                     <label class="form-label custom-label mb-2">Usuario <span class="text-danger">*</span></label>
                     <div class="input-group input-group-lg custom-input-group">
                         <span class="input-group-text custom-icon"><i class="ti ti-user"></i></span>
-                        <input type="text" 
-                               class="form-control custom-input" 
-                               [class.is-invalid]="formAuth.get('username')?.invalid && (formAuth.get('username')?.touched || formAuth.get('username')?.dirty)"
-                               formControlName="username"
-                               (input)="errorMessage = null"
-                               placeholder="ej. cajero1">
+                        <input type="text" class="form-control custom-input" [class.is-invalid]="formAuth.get('username')?.invalid && (formAuth.get('username')?.touched || formAuth.get('username')?.dirty)" formControlName="username" (input)="errorMessage = null" placeholder="ej. cajero1">
                     </div>
                     <!-- VALIDACIONES DE USUARIO -->
                     <div class="invalid-feedback d-block mt-2" *ngIf="formAuth.get('username')?.invalid && (formAuth.get('username')?.touched || formAuth.get('username')?.dirty)">
@@ -80,12 +75,7 @@
                     <label class="form-label custom-label mb-2">Contraseña <span class="text-danger">*</span></label>
                     <div class="input-group input-group-lg custom-input-group">
                         <span class="input-group-text custom-icon"><i class="ti ti-lock"></i></span>
-                        <input type="password" 
-                               class="form-control custom-input" 
-                               [class.is-invalid]="formAuth.get('password')?.invalid && (formAuth.get('password')?.touched || formAuth.get('password')?.dirty)"
-                               formControlName="password"
-                               (input)="errorMessage = null"
-                               placeholder="••••••••">
+                        <input type="password" class="form-control custom-input" [class.is-invalid]="formAuth.get('password')?.invalid && (formAuth.get('password')?.touched || formAuth.get('password')?.dirty)" formControlName="password" (input)="errorMessage = null" placeholder="••••••••">
                     </div>
                     <!-- VALIDACIONES DE CONTRASEÑA -->
                     <div class="invalid-feedback d-block mt-2" *ngIf="formAuth.get('password')?.invalid && (formAuth.get('password')?.touched || formAuth.get('password')?.dirty)">
@@ -115,7 +105,7 @@
                 <p class="mb-1">© {{ fecha }} | Unidad de Desarrollo Tecnológico - UDTI</p>
                 <p class="mb-0 fw-bold highlight-footer-text">Praga Disco & Karaoke by Emerson Ibañez</p>
             </div>
-            
+
         </div>
     </div>
 </div>

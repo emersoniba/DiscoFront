@@ -1,4 +1,4 @@
-## Plataforma de Gestión de Almacen
+## Plataforma de Gestión de Discoteca
 
 ### Node.js
 
@@ -40,7 +40,7 @@ $ ng serve: build
 Acontinuación se presenta la estructura de la aplicación:
 
 ```
-Almacen
+Discoteca
 ├── src/                                # raiz de la aplicación
 │   ├── app/                            # directorio principal
 |   │   ├── models/                     # modelado de interfaces para el tipado de datos

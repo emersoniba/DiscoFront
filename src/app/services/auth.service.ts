@@ -58,13 +58,19 @@ export class AuthService {
     }
 
     private saveTokens(access: string, refresh: string): void {
-        // Opcional: también encriptar tokens
+        this.setAccessToken(access);
         if (environment.security?.encryptTokens) {
-            localStorage.setItem(this.TOKEN_KEY, this.encryptionService.encrypt(access));
             localStorage.setItem(this.REFRESH_KEY, this.encryptionService.encrypt(refresh));
         } else {
-            localStorage.setItem(this.TOKEN_KEY, access);
             localStorage.setItem(this.REFRESH_KEY, refresh);
+        }
+    }
+
+    public setAccessToken(access: string): void {
+        if (environment.security?.encryptTokens) {
+            localStorage.setItem(this.TOKEN_KEY, this.encryptionService.encrypt(access));
+        } else {
+            localStorage.setItem(this.TOKEN_KEY, access);
         }
     }
 
@@ -107,9 +113,6 @@ export class AuthService {
                 let remainingAttempts: number | null = null;
                 let waitMinutes: number | null = null;
 
-                console.log('=== ERROR COMPLETO ===');
-                console.log('Status:', error.status);
-                console.log('error.error:', error.error);
                 
                 if (error.status === 401 || error.status === 400) {
                     if (error.error) {
@@ -154,8 +157,8 @@ export class AuthService {
                 } else if (error.status === 500) {
                     errorMessage = 'Error interno del servidor. Intente más tarde';
                 }
-
                 console.log('Datos extraídos:', { errorMessage, remainingAttempts, waitMinutes });
+
 
                 return throwError(() => ({
                     message: errorMessage,

@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
 import * as CryptoJS from 'crypto-js';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
     providedIn: 'root'
 })
 export class EncryptionService {
-    // Clave secreta - En producción, debería venir del backend o variables de entorno
-    // Esta clave debe ser única y guardada en environment.ts
     private secretKey: string;
 
     constructor() {
-        // Usar una clave combinada con información del navegador para mayor seguridad
-        // Esta clave debe ser la misma en environment.ts
-        this.secretKey = 'TuClaveSecretaMuySegura2024!@#$%';
+        if (!environment.encryptionKey) {
+            throw new Error('encryptionKey no configurada en environment');
+        }
+        this.secretKey = environment.encryptionKey;
     }
 
     /**
@@ -23,8 +23,8 @@ export class EncryptionService {
             const jsonString = JSON.stringify(data);
             const encrypted = CryptoJS.AES.encrypt(jsonString, this.secretKey).toString();
             return encrypted;
-        } catch (error) {
-            console.error('Error al encriptar:', error);
+        } catch(error) {
+                console.error('Error al encriptar:', error);
             return '';
         }
     }
@@ -39,8 +39,9 @@ export class EncryptionService {
             const jsonString = decrypted.toString(CryptoJS.enc.Utf8);
             if (!jsonString) return null;
             return JSON.parse(jsonString);
-        } catch (error) {
-            console.error('Error al desencriptar:', error);
+        } catch(error) {
+                        console.error('Error al desencriptar:', error);
+
             return null;
         }
     }

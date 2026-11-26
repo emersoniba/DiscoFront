@@ -11,7 +11,7 @@ import { Usuario } from 'src/app/models/usuario.models';
 })
 export class NavContentComponent implements OnInit {
     @Output() NavCollapsedMob: EventEmitter<string> = new EventEmitter();
-    title = 'Almacen';
+    title = 'Discoteca';
 
     navigation: NavigationItem[] = []; // Cambiar a array vacío
     filteredNavigation: NavigationItem[] = []; // <-- NUEVO: menú filtrado

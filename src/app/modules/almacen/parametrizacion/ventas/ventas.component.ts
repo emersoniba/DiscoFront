@@ -5,6 +5,7 @@ import { DOCUMENT } from '@angular/common';
 
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
+import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 
 import { ProductoService } from 'src/app/services/inventario/producto.service';
@@ -35,6 +36,7 @@ export class VentasComponent implements OnInit, OnDestroy {
   public fechaEspanol: string = '';
   public isDarkMode: boolean = false;
   private timerSubscription: any;
+  private dataSubscriptions = new Subscription();
 
   constructor(
     private fb: FormBuilder,
@@ -71,17 +73,17 @@ export class VentasComponent implements OnInit, OnDestroy {
 
   private cargarDatosBase(): void {
     // Cargamos productos activos
-    this.productoService.getProductos(true).subscribe(res => {
-      //this.productos = res;
-      //this.productosFiltrados = res;
-      this.productos = res;
-      this.extraerCategorias();
-      this.aplicarFiltros();
-    });
+    this.dataSubscriptions.add(
+      this.productoService.getProductos(true).subscribe(res => {
+        this.productos = res;
+        this.extraerCategorias();
+        this.aplicarFiltros();
+      })
+    );
 
-    this.almacenService.getAlmacenes().subscribe(res => this.almacenes = res);
-    this.ventasService.getClientes().subscribe(res => this.clientes = res);
-    this.ventasService.getMetodosPago().subscribe(res => this.metodosPago = res);
+    this.dataSubscriptions.add(this.almacenService.getAlmacenes().subscribe(res => this.almacenes = res));
+    this.dataSubscriptions.add(this.ventasService.getClientes().subscribe(res => this.clientes = res));
+    this.dataSubscriptions.add(this.ventasService.getMetodosPago().subscribe(res => this.metodosPago = res));
   }
 
   //
@@ -243,6 +245,7 @@ export class VentasComponent implements OnInit, OnDestroy {
     if (this.timerSubscription) {
       clearInterval(this.timerSubscription);
     }
+    this.dataSubscriptions.unsubscribe();
     // --- MAGIA: RESTAURAR HEADER GLOBAL ---
     // Quitamos la clase al salir para que la tabla de Usuarios o Materiales siga viéndose normal
     this.renderer.removeClass(this.document.body, 'pos-fullscreen-mode');

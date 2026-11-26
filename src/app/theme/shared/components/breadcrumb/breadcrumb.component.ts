@@ -46,7 +46,7 @@ export class BreadcrumbComponent {
                 this.navigationList = breadcrumbList;
                 this.componentList = this.filterNavigation(this.ComponentNavigations, activeLink);
                 const title = breadcrumbList[breadcrumbList.length - 1]?.title || 'Bienvenido';
-                this.titleService.setTitle(title + ' | Almacen');
+                this.titleService.setTitle(title + ' | Discoteca');
             }
         });
     }

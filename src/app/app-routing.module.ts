@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import LoginComponent from './modules/authentication/login/login.component';
 import { AdminComponent } from './theme/layouts/admin/admin.component';
 import { AuthGuard } from './modules/authentication/guard/auth.guard';
+import { GuestGuard } from './modules/authentication/guard/guest.guard';
 import { PersonalComponent } from './modules/almacen/personal/personal.component';
 import { MaterialComponent } from './modules/almacen/parametrizacion/material/material.component';
 import { MovimientoComponent } from './modules/almacen/parametrizacion/movimiento/movimiento.component';
@@ -14,6 +15,7 @@ const routes: Routes = [
 	{
 		path: '',
 		component: AdminComponent,
+		canActivate: [AuthGuard],
 		children: [
 			{
 				path: '',
@@ -60,8 +62,8 @@ const routes: Routes = [
 	},
 	{
 		path: 'login',
-		component: LoginComponent
-		//  loadComponent: () => import('./modules/dashboard/dashboard.component'),
+		component: LoginComponent,
+		canActivate: [GuestGuard]
 	}
 ];
 
