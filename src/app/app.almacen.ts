@@ -11,6 +11,8 @@ import { VentasComponent } from './modules/almacen/parametrizacion/ventas/ventas
 import { MovimientoDetalleModalComponent } from './modules/almacen/parametrizacion/movimiento/movimiento-detalle-modal/movimiento-detalle-modal.component';
 import { HistorialVentasComponent } from './modules/almacen/historial-ventas/historial-ventas.component';
 import { VentaDetalleModalComponent } from './modules/almacen/historial-ventas/venta-detalle-modal/venta-detalle-modal.component';
+import { ReportesComponent } from './modules/almacen/reportes/reportes.component';
+import DashboardComponent from './modules/dashboard/dashboard.component';
 
 export const AppAlmacenConfig = [
     LoginComponent,
@@ -25,5 +27,7 @@ export const AppAlmacenConfig = [
     VentasComponent,
     MovimientoDetalleModalComponent,
     HistorialVentasComponent,
-    VentaDetalleModalComponent
+    VentaDetalleModalComponent,
+    ReportesComponent,
+    DashboardComponent
 ]

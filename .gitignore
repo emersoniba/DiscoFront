@@ -1,3 +1,8 @@
+#agentes de opencode
+.agents
+.opencode
+AGENTS.md
+skills-lock.json
 # Logs
 logs
 *.log

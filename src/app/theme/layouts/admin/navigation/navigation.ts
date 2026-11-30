@@ -114,6 +114,17 @@ export const NavigationItems: NavigationItem[] = [
 				target: false,
 				breadcrumbs: true,
 				roles: ['SuperAdmin', 'AdminTienda', 'Cajero']
+			},
+			{
+				id: 'reportes',
+				title: 'Reportes de Ventas',
+				type: 'item',
+				classes: 'nav-item',
+				url: '/reportes',
+				icon: 'ti ti-file-analytics',
+				target: false,
+				breadcrumbs: true,
+				roles: ['SuperAdmin', 'AdminTienda', 'Cajero']
 			}
 		]
 	}

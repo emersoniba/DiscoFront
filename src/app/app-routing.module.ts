@@ -10,6 +10,8 @@ import { MaterialComponent } from './modules/almacen/parametrizacion/material/ma
 import { MovimientoComponent } from './modules/almacen/parametrizacion/movimiento/movimiento.component';
 import { VentasComponent } from './modules/almacen/parametrizacion/ventas/ventas.component';
 import { HistorialVentasComponent } from './modules/almacen/historial-ventas/historial-ventas.component';
+import { ReportesComponent } from './modules/almacen/reportes/reportes.component';
+import DashboardComponent from './modules/dashboard/dashboard.component';
 
 const routes: Routes = [
 	{
@@ -24,7 +26,7 @@ const routes: Routes = [
 			},
 			{
 				path: 'dashboard/default',
-				loadComponent: () => import('./modules/dashboard/dashboard.component'),
+				component: DashboardComponent,
 				canActivate: [AuthGuard],
 				//data: { roles: ['SuperAdmin', 'AdminTienda'] }
 			},
@@ -55,6 +57,12 @@ const routes: Routes = [
 			{
 				path: 'historial-ventas',
 				component: HistorialVentasComponent,
+				canActivate: [AuthGuard],
+				data: { roles: ['SuperAdmin', 'AdminTienda', 'Cajero'] }
+			},
+			{
+				path: 'reportes',
+				component: ReportesComponent,
 				canActivate: [AuthGuard],
 				data: { roles: ['SuperAdmin', 'AdminTienda', 'Cajero'] }
 			}

@@ -1,183 +1,327 @@
 <div class="row">
-    <!-- [ sample-page ] start -->
-    @for (task of card; track task) {
-    <div class="col-md-6 col-xl-3">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="mb-2 f-w-400 text-muted">{{ task.title }}</h6>
-                <h4 class="mb-3">
-                    {{ task.amount }}
-                    <span class="badge {{ task.background }} border {{ task.border }} "><i class="{{ task.icon }}"></i>
-                        {{ task.percentage }}</span>
-                </h4>
-                <p class="mb-0 text-muted text-sm">
-                    You made an extra
-                    <span class="{{ task.color }}">{{ task.number }}</span> this year
-                </p>
-            </div>
-        </div>
-    </div>
-    }
+	<!-- Encabezado -->
+	<div class="col-12">
+		<div class="dashboard-header d-flex align-items-start justify-content-between flex-wrap gap-3">
+			<div>
+				<h4 class="mb-1"><i class="ti ti-chart-histogram text-primary me-2"></i>Dashboard de ventas</h4>
+				<p class="text-muted mb-0 small">
+					Rendimiento del periodo seleccionado
+					@if (ultimaActualizacion) {
+						<span> · Actualizado {{ ultimaActualizacion }}</span>
+					}
+				</p>
+			</div>
+			<div class="d-flex align-items-center gap-2 flex-wrap">
+				<label class="text-muted small mb-0" for="anio">Año</label>
+				<select
+					id="anio"
+					class="form-select form-select-sm anio-select"
+					[(ngModel)]="anioSeleccionado"
+					(ngModelChange)="onAnioChange()"
+				>
+					<option [ngValue]="'todos'">Todos</option>
+					@for (anio of anios; track anio) {
+						<option [ngValue]="anio">{{ anio }}</option>
+					}
+				</select>
+				<button type="button" class="btn btn-sm btn-outline-primary btn-round" (click)="recargar()" [disabled]="loading">
+					@if (loading) {
+						<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+						<span>Actualizando</span>
+					} @else {
+						<i class="ti ti-refresh me-1"></i>
+						<span>Actualizar</span>
+					}
+				</button>
+			</div>
+		</div>
+	</div>
 
-    <div class="col-md-12 col-xl-8">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-            <h5 class="mb-0">Unique Visitor</h5>
-            <ul ngbNav aria-busy="true" #nav="ngbNav" class="nav-pills justify-content-end mb-0"
-                (navChange)="onNavChange($event)">
-                <li [ngbNavItem]="1">
-                    <a ngbNavLink>Week</a>
-                    <ng-template ngbNavContent>
-                        <div id="visitor-chart"></div>
-                    </ng-template>
-                </li>
-                <li [ngbNavItem]="2">
-                    <a ngbNavLink>Month</a>
-                    <ng-template ngbNavContent>
-                        <div id="visitor-chart-1"></div>
-                    </ng-template>
-                </li>
-            </ul>
-        </div>
-        <div class="card">
-            <div class="card-body">
-                <div [ngbNavOutlet]="nav"></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-12 col-xl-4">
-        <h5 class="mb-3">Income Overview</h5>
-        <div class="card">
-            <div class="card-body">
-                <h6 class="mb-2 f-w-400 text-muted">This Week Statistics</h6>
-                <h3 class="mb-3">$7,650</h3>
-                <apx-chart [series]="chartOptions_4.series" [chart]="chartOptions_4.chart"
-                    [plotOptions]="chartOptions_4.plotOptions" [dataLabels]="chartOptions_4.dataLabels"
-                    [xaxis]="chartOptions_4.xaxis" [colors]="chartOptions_4.colors" [stroke]="chartOptions_4.stroke"
-                    [yaxis]="chartOptions_4.yaxis" [grid]="chartOptions_4.grid"></apx-chart>
-            </div>
-        </div>
-    </div>
+	@if (loading && !datosListos) {
+		<!-- Esqueleto de carga -->
+		<div class="col-12 mt-4">
+			<div class="row g-3">
+				@for (item of skeletonCards; track item) {
+					<div class="col-md-6 col-xl-3">
+						<div class="card kpi-card">
+							<div class="card-body">
+								<span class="placeholder col-5 mb-3 d-block"></span>
+								<span class="placeholder col-8 placeholder-lg mb-2 d-block"></span>
+								<span class="placeholder col-6 d-block"></span>
+							</div>
+						</div>
+					</div>
+				}
+				<div class="col-xl-8">
+					<div class="card">
+						<div class="card-body">
+							<span class="placeholder col-12 skeleton-chart d-block"></span>
+						</div>
+					</div>
+				</div>
+				<div class="col-xl-4">
+					<div class="card">
+						<div class="card-body">
+							<span class="placeholder col-12 skeleton-chart d-block"></span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	} @else if (errorCarga) {
+		<!-- Error de carga -->
+		<div class="col-12 mt-4">
+			<div class="card border-danger">
+				<div class="card-body text-center py-5">
+					<i class="ti ti-alert-triangle text-danger fs-1"></i>
+					<h5 class="mt-2">No se pudieron cargar las ventas</h5>
+					<p class="text-muted mb-3">Revisa la conexión con el servidor e inténtalo de nuevo.</p>
+					<button type="button" class="btn btn-primary" (click)="recargar()">Reintentar</button>
+				</div>
+			</div>
+		</div>
+	} @else {
+		@if (sinVentas) {
+			<div class="col-12 mt-4">
+				<div class="alert alert-light border d-flex align-items-center justify-content-between flex-wrap gap-2">
+					<div class="d-flex align-items-center gap-2">
+						<i class="ti ti-chart-bar text-primary fs-4"></i>
+						<div>
+							<strong>Sin ventas para este periodo.</strong>
+							<span class="text-muted d-block small">Cambia el año o actualiza los datos.</span>
+						</div>
+					</div>
+					<button type="button" class="btn btn-sm btn-outline-primary" (click)="recargar()">Actualizar</button>
+				</div>
+			</div>
+		} @else {
+			<!-- Tarjetas KPI -->
+			@for (task of card; track task.title) {
+				<div class="col-md-6 col-xl-3 mt-4">
+					<div class="card kpi-card h-100">
+						<div class="card-body d-flex align-items-start justify-content-between">
+							<div class="kpi-copy">
+								<h6 class="mb-2 f-w-400 text-muted">{{ task.title }}</h6>
+								<h4 class="mb-2 kpi-amount">{{ task.amount }}</h4>
+								<p class="mb-0 text-muted text-sm">{{ task.subtitle }}</p>
+								@if (task.trendLabel) {
+									<p
+										class="kpi-trend mb-0 mt-2"
+										[class.text-success]="task.trend === 'up'"
+										[class.text-danger]="task.trend === 'down'"
+										[class.text-muted]="task.trend === 'flat'"
+									>
+										<i
+											class="ti"
+											[class.ti-trending-up]="task.trend === 'up'"
+											[class.ti-trending-down]="task.trend === 'down'"
+											[class.ti-minus]="task.trend === 'flat'"
+										></i>
+										{{ task.trendLabel }}
+									</p>
+								}
+							</div>
+							<div class="kpi-icon {{ task.background }} {{ task.color }} border {{ task.border }}">
+								<i class="{{ task.icon }}"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+			}
 
-    <div class="col-md-12 col-xl-8">
-        <h5 class="mb-3">Recent Orders</h5>
-        <div class="card tbl-card">
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover table-borderless mb-0">
-                        <thead>
-                            <tr>
-                                <th>TRACKING NO.</th>
-                                <th>PRODUCT NAME</th>
-                                <th class="text-end">TOTAL ORDER</th>
-                                <th class="px-5">STATUS</th>
-                                <th class="text-end">TOTAL AMOUNT</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @for (task of tables; track task) {
-                            <tr>
-                                <td>
-                                    <a href="javascript:" class="text-muted">{{ task.id }}</a>
-                                </td>
-                                <td>{{ task.name }}</td>
-                                <td class="text-end">{{ task.order }}</td>
-                                <td>
-                                    <span class="px-4 d-block"><i class="{{ task.status_type }} m-r-5"></i>{{
-                                        task.status }}</span>
-                                </td>
-                                <td class="text-end">{{ task.amount }}</td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-12 col-xl-4">
-        <h5 class="mb-3">Analytics Report</h5>
-        <div class="card">
-            <div class="list-group list-group-flush">
-                <a href="javascript:"
-                    class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
-                    Company Finance Growth<span class="h5 mb-0">+45.14%</span>
-                </a>
-                <a href="javascript:"
-                    class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
-                    Company Expenses Ratio<span class="h5 mb-0">0.58%</span>
-                </a>
-                <a href="javascript:"
-                    class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">Business
-                    Risk Cases<span class="h5 mb-0">Low</span>
-                </a>
-            </div>
-            <div class="card-body px-2">
-                <apx-chart [series]="chartOptions_5.series" [chart]="chartOptions_5.chart"
-                    [plotOptions]="chartOptions_5.plotOptions" [xaxis]="chartOptions_5.xaxis"
-                    [colors]="chartOptions_5.colors" [stroke]="chartOptions_5.stroke" [yaxis]="chartOptions_5.yaxis"
-                    [grid]="chartOptions_5.grid"></apx-chart>
-            </div>
-        </div>
-    </div>
+			<!-- Ingresos en el tiempo -->
+			<div class="col-md-12 col-xl-8 mt-4">
+				<div class="section-heading">
+					<div>
+						<h5 class="mb-1">Ingresos</h5>
+						<p class="text-muted small mb-0">
+							@if (ingresosPorDia.length) {
+								Últimos {{ ingresosPorDia.length }} días · {{ diasConVentas }} con ventas · {{ periodoLabel }}
+							} @else {
+								Sin actividad en el periodo
+							}
+						</p>
+					</div>
+					<div class="text-end">
+						<div class="fw-semibold">{{ promedioDiarioTexto }}</div>
+						<small class="text-muted">promedio diario</small>
+					</div>
+				</div>
+				<div class="card">
+					<div class="card-body">
+						<div class="chart-container">
+							<canvas #ingresosCanvas role="img" [attr.aria-label]="'Ingresos diarios de ' + periodoLabel"></canvas>
+							@if (!ingresosPorDia.length) {
+								<div class="chart-empty">
+									<i class="ti ti-chart-line fs-3"></i>
+									<span>Sin ventas en este periodo</span>
+								</div>
+							}
+						</div>
+					</div>
+				</div>
+			</div>
 
-    <div class="col-md-12 col-xl-8">
-        <h5 class="mb-3">Sales Report</h5>
-        <div class="card">
-            <div class="card-body">
-                <h6 class="mb-2 f-w-400 text-muted">This Week Statistics</h6>
-                <h3 class="mb-0">$7,650</h3>
-                <apx-chart [series]="chartOptions_6.series" [chart]="chartOptions_6.chart"
-                    [dataLabels]="chartOptions_6.dataLabels" [legend]="chartOptions_6.legend"
-                    [xaxis]="chartOptions_6.xaxis" [colors]="chartOptions_6.colors" [stroke]="chartOptions_6.stroke"
-                    [plotOptions]="chartOptions_6.plotOptions"></apx-chart>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-12 col-xl-4">
-        <h5 class="mb-3">Transaction History</h5>
-        <div class="card">
-            <div class="list-group list-group-flush">
-                @for (history of transaction; track history) {
-                <a href="javascript:" class="list-group-item list-group-item-action">
-                    <div class="d-flex">
-                        <div class="flex-shrink-0">
-                            <div class="avtar avtar-s rounded-circle {{ history.background }}">
-                                <i class="{{ history.icon }} f-18"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="mb-1">{{ history.title }}</h6>
-                            <p class="mb-0 text-muted">{{ history.time }}</p>
-                        </div>
-                        <div class="flex-shrink-0 text-end">
-                            <h6 class="mb-1">{{ history.amount }}</h6>
-                            <p class="mb-0 text-muted">{{ history.percentage }}</p>
-                        </div>
-                    </div>
-                </a>
-                }
-            </div>
-        </div>
-        <div class="card">
-            <div class="card-body">
-                <div class="row justify-content-between">
-                    <div class="col-auto">
-                        <h5>Help & Support Chat</h5>
-                        <p class="mb-3">Typical replay within 5 min</p>
-                    </div>
-                    <div class="col-auto">
-                        <div class="user-group mb-3">
-                            <img src="assets/images/user/avatar-1.jpg" alt="image" />
-                            <img src="assets/images/user/avatar-2.jpg" alt="image" />
-                            <img src="assets/images/user/avatar-3.jpg" alt="image" />
-                        </div>
-                    </div>
-                </div>
-                <div class="d-grid">
-                    <div class="btn btn-primary">Need Help?</div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- [ sample-page ] end -->
+			<!-- Ventas por método de pago -->
+			<div class="col-md-12 col-xl-4 mt-4">
+				<div class="section-heading">
+					<div>
+						<h5 class="mb-1">Métodos de pago</h5>
+						<p class="text-muted small mb-0">Participación sobre el ingreso</p>
+					</div>
+				</div>
+				<div class="card">
+					<div class="card-body">
+						<div class="chart-container chart-doughnut">
+							<canvas #pagoCanvas role="img" aria-label="Distribución de ingresos por método de pago"></canvas>
+							@if (!metodosPago.length) {
+								<div class="chart-empty">
+									<i class="ti ti-wallet fs-3"></i>
+									<span>Sin métodos registrados</span>
+								</div>
+							}
+						</div>
+
+						<div class="mt-3">
+							@for (metodo of metodosPago; track metodo.nombre) {
+								<div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+									<div class="d-flex align-items-center">
+										<span class="legend-dot me-2" [style.background]="metodo.color"></span>
+										<div>
+											<div class="fw-semibold">{{ metodo.nombre }}</div>
+											<small class="text-muted"
+												>{{ metodo.cantidadTexto }} {{ metodo.cantidad === 1 ? 'venta' : 'ventas' }}</small
+											>
+										</div>
+									</div>
+									<div class="text-end">
+										<div class="fw-bold text-success">{{ metodo.montoTexto }}</div>
+										<small class="text-muted">{{ metodo.porcentajeTexto }}</small>
+									</div>
+								</div>
+							}
+						</div>
+
+						@if (metodosPago.length > 6) {
+							<small class="text-muted d-block mt-2">
+								El gráfico agrupa los métodos con menor participación en «Otros».
+							</small>
+						}
+					</div>
+				</div>
+			</div>
+
+			<!-- Ranking de bebidas -->
+			<div class="col-md-12 col-xl-7 mt-4">
+				<div class="section-heading">
+					<div>
+						<h5 class="mb-1">Bebidas más vendidas</h5>
+						<p class="text-muted small mb-0">Top {{ rankingBebidas.length }} por unidades</p>
+					</div>
+				</div>
+				<div class="card">
+					<div class="card-body">
+						<div class="chart-container chart-tall">
+							<canvas #rankingCanvas role="img" aria-label="Ranking de bebidas por unidades vendidas"></canvas>
+							@if (!rankingBebidas.length) {
+								<div class="chart-empty">
+									<i class="ti ti-bottle fs-3"></i>
+									<span>Sin bebidas vendidas</span>
+								</div>
+							}
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Lista de ranking -->
+			<div class="col-md-12 col-xl-5 mt-4">
+				<div class="section-heading">
+					<div>
+						<h5 class="mb-1">Detalle del ranking</h5>
+						<p class="text-muted small mb-0">Unidades e ingreso por bebida</p>
+					</div>
+				</div>
+				<div class="card">
+					<div class="card-body">
+						@for (bebida of rankingBebidas; track bebida.nombre; let i = $index) {
+							<div class="ranking-item">
+								<div class="d-flex align-items-center justify-content-between mb-1">
+									<div class="d-flex align-items-center">
+										<span class="ranking-badge" [class.ranking-badge-top]="i === 0">{{ i + 1 }}</span>
+										<span class="fw-semibold ms-2 ranking-name" [title]="bebida.nombre">{{ bebida.nombre }}</span>
+									</div>
+									<div class="text-end">
+										<span class="fw-bold text-primary">{{ bebida.cantidadTexto }} u.</span>
+										<small class="text-muted d-block">{{ bebida.montoTexto }} · {{ bebida.porcentajeTexto }}</small>
+									</div>
+								</div>
+								<div class="progress" style="height: 6px">
+									<div class="progress-bar" [style.width.%]="(bebida.cantidad / maxRanking) * 100"></div>
+								</div>
+							</div>
+						}
+						@if (!rankingBebidas.length) {
+							<p class="text-muted text-center mb-0 py-3">Aún no hay bebidas vendidas.</p>
+						}
+					</div>
+				</div>
+			</div>
+
+			<!-- Ventas recientes -->
+			<div class="col-12 mt-4">
+				<div class="section-heading">
+					<div>
+						<h5 class="mb-1">Ventas recientes</h5>
+						<p class="text-muted small mb-0">
+							{{ ventasRecientes.length === 1 ? 'Último movimiento' : 'Últimos ' + ventasRecientes.length + ' movimientos' }}
+						</p>
+					</div>
+					<a class="btn btn-sm btn-outline-primary" routerLink="/historial-ventas">
+						Ver historial <i class="ti ti-arrow-right ms-1"></i>
+					</a>
+				</div>
+				<div class="card tbl-card">
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table table-hover table-borderless mb-0 align-middle">
+								<caption class="visually-hidden">Últimas ventas registradas</caption>
+								<thead>
+									<tr>
+										<th>Nro.</th>
+										<th>Fecha</th>
+										<th>Cliente</th>
+										<th>Método</th>
+										<th>Cajero</th>
+										<th class="text-end">Total</th>
+									</tr>
+								</thead>
+								<tbody>
+									@for (venta of ventasRecientes; track venta.id) {
+										<tr>
+											<td>
+												<span class="fw-semibold text-primary">#{{ venta.id }}</span>
+											</td>
+											<td>{{ venta.fechaTexto }}</td>
+											<td>{{ venta.cliente }}</td>
+											<td>
+												<span class="badge bg-light-primary text-primary">{{ venta.metodoPago }}</span>
+											</td>
+											<td>{{ venta.cajero }}</td>
+											<td class="text-end fw-bold text-success">{{ venta.totalTexto }}</td>
+										</tr>
+									}
+									@if (!ventasRecientes.length) {
+										<tr>
+											<td colspan="6" class="text-center text-muted py-3">No hay ventas registradas.</td>
+										</tr>
+									}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+		}
+	}
 </div>

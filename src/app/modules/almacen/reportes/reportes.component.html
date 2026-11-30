@@ -1,0 +1,142 @@
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+            <div>
+                <h4 class="mb-0"><i class="ti ti-file-analytics text-primary me-2"></i>Reportes de Ventas</h4>
+                <p class="text-muted mb-0 small">Filtra y genera reportes del historial de ventas</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary btn-round" (click)="cargarVentas()" [disabled]="loading">
+                    <i class="ti ti-refresh me-1"></i> Actualizar
+                </button>
+                <button class="btn btn-sm btn-danger btn-round" (click)="exportarPDF()" [disabled]="loading || filas.length === 0">
+                    <i class="ti ti-file-type-pdf me-1"></i> PDF
+                </button>
+                <button class="btn btn-sm btn-success btn-round" (click)="exportarCSV()" [disabled]="loading || filas.length === 0">
+                    <i class="ti ti-file-spreadsheet me-1"></i> CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted mb-1">Año</label>
+                        <select class="form-select form-select-sm" [(ngModel)]="anioSeleccionado" (ngModelChange)="aplicarFiltros()">
+                            <option [ngValue]="'todos'">Todos los años</option>
+                            @for (anio of anios; track anio) {
+                            <option [ngValue]="anio">{{ anio }}</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted mb-1">Método de pago</label>
+                        <select class="form-select form-select-sm" [(ngModel)]="metodoSeleccionado" (ngModelChange)="aplicarFiltros()">
+                            <option value="todos">Todos los métodos</option>
+                            @for (metodo of metodosPago; track metodo) {
+                            <option [value]="metodo">{{ metodo }}</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small text-muted mb-1">Buscar</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="Nro, cliente, cajero o producto"
+                            [(ngModel)]="termino" (ngModelChange)="aplicarFiltros()" />
+                    </div>
+                    <div class="col-md-2 text-md-end">
+                        <button class="btn btn-sm btn-outline-secondary btn-round w-100" (click)="limpiarFiltros()">
+                            <i class="ti ti-filter-off me-1"></i> Limpiar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (loading) {
+    <div class="col-12 text-center py-5">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-muted mt-2 mb-0">Cargando ventas...</p>
+    </div>
+    } @else {
+
+    <!-- Resumen -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card report-kpi">
+            <div class="card-body">
+                <h6 class="mb-2 f-w-400 text-muted">Ventas</h6>
+                <h4 class="mb-0 text-primary">{{ resumen.totalVentas | number:'1.0-0' }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card report-kpi">
+            <div class="card-body">
+                <h6 class="mb-2 f-w-400 text-muted">Dinero Ingresado</h6>
+                <h4 class="mb-0 text-success">Bs. {{ resumen.dineroIngresado | number:'1.2-2' }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card report-kpi">
+            <div class="card-body">
+                <h6 class="mb-2 f-w-400 text-muted">Ticket Promedio</h6>
+                <h4 class="mb-0 text-warning">Bs. {{ resumen.ticketPromedio | number:'1.2-2' }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card report-kpi">
+            <div class="card-body">
+                <h6 class="mb-2 f-w-400 text-muted">Productos Vendidos</h6>
+                <h4 class="mb-0 text-danger">{{ resumen.productosVendidos | number:'1.0-0' }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="col-12">
+        <div class="card tbl-card">
+            <div class="card-body">
+                <div class="table-responsive report-table">
+                    <table class="table table-hover table-borderless mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>NRO.</th>
+                                <th>FECHA</th>
+                                <th>CLIENTE</th>
+                                <th>MÉTODO</th>
+                                <th>CAJERO</th>
+                                <th>PRODUCTOS</th>
+                                <th class="text-end">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (fila of filas; track fila.id) {
+                            <tr>
+                                <td><span class="fw-semibold text-primary">#{{ fila.id }}</span></td>
+                                <td class="text-nowrap">{{ fila.fecha }}</td>
+                                <td>{{ fila.cliente }}</td>
+                                <td><span class="badge bg-light-primary text-primary">{{ fila.metodoPago }}</span></td>
+                                <td>{{ fila.cajero }}</td>
+                                <td class="small text-muted">{{ fila.productos }}</td>
+                                <td class="text-end fw-bold text-success text-nowrap">Bs. {{ fila.total | number:'1.2-2' }}</td>
+                            </tr>
+                            }
+                            @if (filas.length === 0) {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">No hay ventas que coincidan con los filtros.</td>
+                            </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>
